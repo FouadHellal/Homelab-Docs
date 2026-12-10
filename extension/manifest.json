@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Atlas New Tab",
+  "version": "1.1",
+  "description": "Opens Atlas as the New Tab page; a search page when Atlas is down.",
+  "chrome_url_overrides": { "newtab": "newtab.html" }
+}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>New Tab</title>
+<style>
+  /* Same look as the Atlas landing page: burgundy dark, the regular atlas light. */
+  :root { --bg: #f5f6fa; --fg: #0f1422; --muted: #5b6478; --card: #fff; --line: #e4e7ef; --accent: #5b4cf0; --soft: rgba(91, 76, 240, .09);
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d0c11; --fg: #f6e8ec; --muted: #c39ba6; --card: #2a1219; --line: #47232d; --accent: #f2849a; --soft: rgba(242, 132, 154, .15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { display: flex; flex-direction: column; align-items: center; padding: clamp(80px, 25vh, 220px) 16px 40px; }
+  main[hidden] { display: none; }
+  h1 { display: flex; align-items: center; gap: 14px; margin: 0 0 28px; font-size: 56px; font-weight: 680; letter-spacing: -.05em; line-height: 1; }
+  h1 svg { width: 52px; height: 52px; }
+  form { position: relative; width: min(640px, 100%); margin: 0; }
+  form svg { position: absolute; left: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  input { width: 100%; height: 48px; padding: 0 20px 0 50px; font: inherit; font-size: 16px; color: var(--fg); background: var(--card);
+    border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); outline: none; }
+  input:focus { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: 0 0 0 3px var(--soft), var(--shadow); }
+  p { margin: 22px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+  a { color: var(--accent); text-decoration: none; margin: 0 6px; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main id="fallback" hidden>
+  <h1><svg viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#4f6bff"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+    <rect width="64" height="64" rx="16" fill="url(#g)"/>
+    <ellipse cx="32" cy="35" rx="25" ry="9" transform="rotate(-16 32 35)" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2.2"/>
+    <path d="M19.5 48 L32 15 L44.5 48" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24.6 37 H39.4" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="32" cy="15" r="4.6" fill="#fff"/><circle cx="19.5" cy="48" r="4" fill="#fff"/><circle cx="44.5" cy="48" r="4" fill="#fff"/>
+    <circle cx="54.5" cy="25.5" r="3" fill="#fde68a"/>
+  </svg>atlas</h1>
+  <form id="search" action="https://www.google.com/search" method="get" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>
+    <input id="q" name="q" type="text" placeholder="Search Google or type an address" aria-label="Search Google or type an address"
+           autocomplete="off" spellcheck="false" autofocus>
+  </form>
+  <p>Atlas is not reachable right now. <a href="" id="retry">Retry</a>·<a href="" id="open">Open anyway</a></p>
+</main>
+<script src="newtab.js"></script>
+</body>
+</html>
