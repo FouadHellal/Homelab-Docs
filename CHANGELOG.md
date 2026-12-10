@@ -18,6 +18,11 @@ All notable changes. Versions follow [SemVer](https://semver.org/); dates are UT
   and the LAN IP second, and shows a matching search page when atlas is down.
 - `/healthz` can be probed cross-origin (it holds no data), for that extension.
 
+### Fixed
+- Image: Debian's glibc and OpenSSL security fixes ship (Trivy gate). The final image stage
+  is no longer taken from the build cache, in CI and in `atlas update --build`, so a cached
+  `apt-get upgrade` can't hide newer fixes again.
+
 ## 0.13.1 (2026-11-27)
 
 ### Changed

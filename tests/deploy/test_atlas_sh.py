@@ -36,7 +36,7 @@ case "$args" in
   *" ps -q atlas") echo fakeid; exit 0 ;;
   "inspect -f "*) echo healthy; exit 0 ;;
   *" logs atlas") echo "self-signed HTTPS certificate (SHA-256 AA:BB:CC)"; exit 0 ;;
-  "build -t atlas:local "*) exit 0 ;;
+  "build --no-cache-filter runtime -t atlas:local "*) exit 0 ;;
   *" exec -T atlas atlas --version") echo "atlas 9.9.9-fake"; exit 0 ;;
   *) exit 0 ;;
 esac
@@ -119,7 +119,7 @@ def test_install_pulls_creates_account_and_starts(tmp_path: Path) -> None:
         encoding="utf-8"
     ) or "build:" in (d / "docker-compose.yml").read_text(encoding="utf-8")
     assert " pull atlas" in log
-    assert "build -t atlas:local" not in log
+    assert "-t atlas:local" not in log
     assert "atlas user add admin --password-stdin" in log
     assert f"stdin-password-length={len(PW)}" in log
     assert PW not in log  # never on a command line
@@ -136,7 +136,7 @@ def test_install_pulls_creates_account_and_starts(tmp_path: Path) -> None:
 def test_install_builds_when_pull_fails(tmp_path: Path) -> None:
     res, log = _run(tmp_path, "install", "--no-user", pull_rc=1)
     assert res.returncode == 0, res.stdout + res.stderr
-    assert "build -t atlas:local" in log
+    assert "build --no-cache-filter runtime -t atlas:local" in log
     env = (tmp_path / "atlas" / ".env").read_text(encoding="utf-8")
     assert "ATLAS_IMAGE=atlas" in env
     assert "ATLAS_VERSION=local" in env
@@ -238,7 +238,7 @@ def test_update_flags_and_not_installed(tmp_path: Path) -> None:
     res, log = _run(tmp_path, "update", "--no-pull", "--build")
     assert res.returncode == 0, res.stderr
     assert "git " not in log
-    assert "build -t atlas:local" in log
+    assert "build --no-cache-filter runtime -t atlas:local" in log
 
 
 def test_mcp_runs_inside_the_container_and_prints_nothing_else(tmp_path: Path) -> None:

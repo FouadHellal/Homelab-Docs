@@ -117,7 +117,7 @@ get_image() {  # get_image <build:0|1>
         warn "could not pull $image:$tag (offline, or no access to the registry?). Building locally instead."
     fi
     say "building the image from $REPO_DIR (takes a few minutes the first time)"
-    docker build -t atlas:local "$REPO_DIR"
+    docker build --no-cache-filter runtime -t atlas:local "$REPO_DIR"  # fresh Debian fixes
     env_set ATLAS_IMAGE atlas
     env_set ATLAS_VERSION local
 }

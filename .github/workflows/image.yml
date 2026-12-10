@@ -51,6 +51,8 @@ jobs:
           context: .
           load: true
           tags: atlas:ci
+          # Fresh Debian security fixes on every build; the push below reuses these layers.
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

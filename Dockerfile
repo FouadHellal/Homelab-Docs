@@ -21,18 +21,15 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable
 
 # ---------------------------------------------------------------- runtime
-FROM python:3.12-slim-trixie@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+FROM python:3.12-slim-trixie@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 AS runtime
 LABEL org.opencontainers.image.title="atlas" \
       org.opencontainers.image.description="Read-only, agentless homelab inventory" \
       org.opencontainers.image.source="https://github.com/FouadHellal/Homelab-Docs"
 # Debian security fixes released after the pinned base digest (the Trivy gate fails on fixable
-# HIGH/CRITICAL, e.g. apt CVE-2026-109518 in 3.0.3), then the unprivileged user. The explicit
-# --only-upgrade list also changes this layer's cache key, so a cached upgrade can't hide new
-# fixes (zlib1g CVE-2026-85091, libzstd1 CVE-2026-124851).
+# HIGH/CRITICAL), then the unprivileged user. Builds never reuse this stage from cache
+# (--no-cache-filter runtime in CI and deploy/atlas.sh): a cached upgrade hid new fixes twice.
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade --no-install-recommends \
- && DEBIAN_FRONTEND=noninteractive apt-get -y install --only-upgrade --no-install-recommends \
-      zlib1g libzstd1 \
  && apt-get clean \
  && groupadd --system --gid 10001 atlas \
  && useradd --system --uid 10001 --gid atlas --no-create-home --home-dir /nonexistent \
