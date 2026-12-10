@@ -323,11 +323,13 @@
   function wirePortal() {
     var root = document.querySelector("[data-portal]");
     if (!root) return;
-    var time = document.getElementById("p-time"), date = document.getElementById("p-date");
+    var time = document.getElementById("p-time"), date = document.getElementById("p-date"), hi = document.getElementById("nt-hi");
     function tick() {
       var now = new Date();
       if (time) { time.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); time.dateTime = now.toISOString(); }
       if (date) date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+      var h = now.getHours();
+      if (hi) hi.textContent = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     }
     tick();
     setInterval(tick, 15000);
@@ -488,10 +490,32 @@
         .sort(function (a, b) { return a.rank - b.rank; })
         .slice(0, 6)
         .forEach(function (x) { option(x.it.href, x.it.ico, x.it.name, x.it.desc); });
-      option("https://www.google.com/search?q=" + encodeURIComponent(text), icons[0],
-             "Search Google for “" + text + "”", "", "nt-web");
+      option(google(text), icons[0], "Search Google for “" + text + "”", "", "nt-web");
       select(0);
       show(true);
+      if (!url) suggest(text);
+    }
+    function google(text) { return "https://www.google.com/search?q=" + encodeURIComponent(text); }
+    // Google's suggestions, through atlas (/suggest): appended when they arrive, without moving
+    // the highlighted row. Addresses are never sent.
+    var cache = {}, timer = 0, inflight = null;
+    function addSuggestions(text, words) {
+      if (q.value.trim() !== text || list.hidden) return;
+      words.forEach(function (w) {
+        if (w.toLowerCase() !== text.toLowerCase()) option(google(w), icons[0], w, "", "nt-web nt-sug");
+      });
+    }
+    function suggest(text) {
+      clearTimeout(timer);
+      if (inflight) inflight.abort();
+      if (cache[text]) { addSuggestions(text, cache[text]); return; }
+      timer = setTimeout(function () {
+        inflight = new AbortController();
+        fetch("/suggest?q=" + encodeURIComponent(text), { signal: inflight.signal, headers: { Accept: "application/json" } })
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (words) { cache[text] = words; addSuggestions(text, words); })
+          .catch(function () { /* aborted or offline: the typed query row is still there */ });
+      }, 120);
     }
     function go(href, newTab) {
       if (newTab) window.open(href, "_blank", "noopener,noreferrer");

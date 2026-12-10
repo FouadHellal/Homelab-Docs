@@ -112,6 +112,8 @@ class WebConfig:
     taskora: Callable[[], tk.TaskoraClient | None] | None = None
     #: The installation's own shortcuts, imported once on first start (ADR-049).
     portal_seed: Path | None = None
+    #: Google search suggestions for the New Tab box: (text, language) -> strings (ADR-052).
+    suggest: Callable[[str, str], Awaitable[list[str]]] | None = None
 
 
 class LoginThrottle:
@@ -145,6 +147,10 @@ def csp(nonce: str) -> str:
             "object-src 'none'",
         ]
     )
+
+
+#: An Accept-Language tag passed on to the suggestion service ("fr", "en-GB").
+LANG_RE: Final = re.compile(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?")
 
 
 def safe_next(target: str | None) -> str:
@@ -395,6 +401,18 @@ def create_app(cfg: WebConfig) -> FastAPI:
     def healthz() -> Response:
         """Liveness for the container healthcheck: no auth, no data, no DB."""
         return Response("ok", media_type="text/plain")
+
+    @app.get("/suggest", include_in_schema=False)
+    async def suggest(
+        request: Request, q: Annotated[str, Query(max_length=200)] = ""
+    ) -> JSONResponse:
+        """Search suggestions for the public New Tab box: no login, holds none of our data."""
+        text = q.strip()
+        if not text or cfg.suggest is None:
+            return JSONResponse([])
+        first = (request.headers.get("accept-language") or "").split(",")[0].split(";")[0]
+        lang = first.strip() if LANG_RE.fullmatch(first.strip()) else "en"
+        return JSONResponse(await cfg.suggest(text, lang))
 
     # ------------------------------------------------------------------ auth
 

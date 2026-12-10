@@ -1034,3 +1034,26 @@ probe even with a valid certificate.
 - Trade-off: behind Tailscale Serve every request comes from one local address, so the login
   throttle counts all tailnet clients together. Acceptable for a single-household tool.
 
+## ADR-052 Google suggestions in the New Tab search box (v15)
+
+**Context.** The landing page's search box (ADR-051) sends free text to Google on Enter. The
+owner wants Google's suggestions while typing. Browsers cannot read Google's suggestion
+service directly (no CORS headers), and the CSP forbids loading Google's script.
+
+**Decisions.**
+- `GET /suggest?q=` (public like the landing page, at most 200 characters) asks
+  `https://suggestqueries.google.com/complete/search` and returns at most 6 strings. The
+  language is the browser's first `Accept-Language` tag when it is a plain tag, else `en`.
+- The request lives in `security/suggest.py`, next to the other outbound code (the TID251 rule
+  and the raw-I/O guard test still apply), but outside the ReadOnlyHttpClient (ADR-008):
+  that client serves registered homelab endpoints with ASCII-only query values; this is one
+  fixed public URL carrying free text. Fixed host, public CAs, no redirects, no proxy
+  variables, 2 s timeout, 64 KiB cap; any failure returns `[]` and the box works as before.
+- The page waits 120 ms after the last key, cancels older requests, caches answers per text
+  and never sends what looks like an address (IP:port, host names), so LAN addresses do not
+  go to Google. Suggestions are appended under "Search Google for …" without moving the
+  highlighted row.
+- Trade-off: what you type in the box goes to Google as you type, as on google.com. Shortcut
+  matching stays local. Search results themselves are not shown in the page: Google offers no
+  keyless results API, so Enter opens the results page.
+

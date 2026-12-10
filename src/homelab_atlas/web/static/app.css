@@ -854,10 +854,11 @@ body.login-portal main { padding-top: 12px; }
 .nt-login { height: 32px; padding: 0 12px; font-size: 13px; font-weight: 550; }
 .nt-login .ic { width: 15px; height: 15px; }
 .nt-hero { display: flex; flex-direction: column; align-items: center; padding: clamp(32px, 13vh, 140px) 0 40px; }
-.nt-mark { display: flex; align-items: center; gap: 14px; margin: 0 0 28px; font-size: 56px; font-weight: 680; letter-spacing: -.05em; line-height: 1; }
-.nt-mark img { width: 52px; height: 52px; border-radius: 14px; }
-.nt-mark .badge { font-size: 12px; letter-spacing: 0; }
-.nt-search { position: relative; width: min(640px, 100%); }
+.nt-hi { margin: 0 0 26px; min-height: 1.15em; font-size: clamp(34px, 5.2vw, 54px); font-weight: 640; letter-spacing: -.04em; line-height: 1.15;
+  background: linear-gradient(100deg, var(--fg) 20%, color-mix(in srgb, var(--fg) 45%, var(--accent)) 80%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nt-clock .badge { align-self: center; }
+.nt-search { position: relative; z-index: 5; width: min(640px, 100%); }  /* its dropdown stays above the tiles */
 .nt-search > .ic { position: absolute; left: 18px; top: 24px; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .nt-search input { width: 100%; height: 48px; padding: 0 48px 0 50px; font-size: 16px; border-radius: 24px; background: var(--card);
   border: 1px solid var(--line); box-shadow: var(--shadow); }
@@ -879,7 +880,10 @@ body.login-portal main { padding-top: 12px; }
 .nt-favs { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, 96px); justify-content: center;
   width: min(820px, 100%); gap: 4px; }
 .nt-fav { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 12px; color: var(--fg); text-decoration: none; }
-.nt-fav:hover { text-decoration: none; background: var(--accent-soft); }
+.nt-fav { transition: background-color .15s ease, transform .2s cubic-bezier(.2, .8, .2, 1); }
+.nt-fav:hover { text-decoration: none; background: var(--accent-soft); transform: translateY(-3px); }
+.nt-fav .p-ico { transition: box-shadow .2s ease; }
+.nt-fav:hover .p-ico { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--b) 45%, var(--line)), 0 8px 20px -8px color-mix(in srgb, var(--b) 60%, transparent); }
 .nt-fav:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .nt-fav .p-ico { width: 48px; height: 48px; border-radius: 50%; background: var(--raised);
   box-shadow: inset 0 0 0 1px var(--line); }
@@ -896,9 +900,38 @@ body.login-portal main { padding-top: 12px; }
 .nt .p-desc { font-size: 12px; }
 .nt .p-favs, .nt .p-group { margin-bottom: 20px; }
 .nt:has(.p-chip[data-show="all"][aria-pressed="true"]) .p-favs { display: none; }
+.nt-opt.nt-sug .p-name { font-weight: 450; }
+/* Slow aurora behind the page: three soft colour fields drifting (transform only, cheap). */
+body.login-portal { --aur-1: rgba(139, 92, 246, .16); --aur-2: rgba(6, 182, 212, .13); --aur-3: rgba(79, 107, 255, .12); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.login-portal { --aur-1: rgba(196, 42, 86, .34); --aur-2: rgba(122, 44, 146, .30); --aur-3: rgba(236, 120, 84, .16); }
+}
+:root[data-theme="dark"] body.login-portal { --aur-1: rgba(196, 42, 86, .34); --aur-2: rgba(122, 44, 146, .30); --aur-3: rgba(236, 120, 84, .16); }
+body.login-portal::after { content: ""; position: fixed; inset: -25vmax; z-index: -1; pointer-events: none;
+  background: radial-gradient(38vmax 38vmax at 28% 30%, var(--aur-1), transparent 62%),
+              radial-gradient(34vmax 34vmax at 74% 26%, var(--aur-2), transparent 62%),
+              radial-gradient(44vmax 44vmax at 56% 78%, var(--aur-3), transparent 64%);
+  animation: nt-drift 26s ease-in-out infinite alternate; }
+@keyframes nt-drift {
+  0% { transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3%, 3%, 0) rotate(6deg) scale(1.08); }
+  100% { transform: translate3d(5%, -3%, 0) rotate(-4deg) scale(1.02); }
+}
+/* A quick, quiet entrance: greeting, box, favorites, catalog. */
+@keyframes nt-rise { from { opacity: 0; transform: translateY(10px); } }
+.nt-hi, .nt-search, .nt-favs, .nt-catalog { animation: nt-rise .55s cubic-bezier(.2, .8, .2, 1) both; }
+.nt-search { animation-delay: .06s; }
+.nt-favs { animation-delay: .12s; }
+.nt-catalog { animation-delay: .18s; }
+@keyframes nt-drop { from { opacity: 0; transform: translateY(-4px); } }
+.nt-list:not([hidden]) { animation: nt-drop .14s ease-out; }
+.nt-sug { animation: nt-rise .2s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  body.login-portal::after, .nt-hi, .nt-search, .nt-favs, .nt-catalog, .nt-list, .nt-sug { animation: none; }
+  .nt-fav, .nt-fav:hover { transition: none; transform: none; }
+}
 @media (max-width: 600px) {
-  .nt-mark { font-size: 42px; margin-bottom: 20px; }
-  .nt-mark img { width: 40px; height: 40px; }
+  .nt-hi { margin-bottom: 20px; }
   .nt-search kbd, .nt-clock span { display: none; }
   .nt-favs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

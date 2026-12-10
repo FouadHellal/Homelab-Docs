@@ -434,3 +434,26 @@ def test_healthz_is_public_and_empty(client: TestClient) -> None:
     # the New Tab extension probes it from its own origin; every other page stays same-origin
     assert r.headers["Cross-Origin-Resource-Policy"] == "cross-origin"
     assert client.get("/login").headers["Cross-Origin-Resource-Policy"] == "same-origin"
+
+
+def test_suggest_is_public_and_passes_a_clean_language(lab_runtime: Runtime, ann_dir: Path) -> None:
+    calls: list[tuple[str, str]] = []
+
+    async def fake(text: str, lang: str) -> list[str]:
+        calls.append((text, lang))
+        return [f"{text} tips"]
+
+    cfg = WebConfig(
+        sessions=lab_runtime.sessions, annotations_dir=ann_dir, allowed_hosts=["testserver"]
+    )
+    with TestClient(create_app(cfg), base_url="https://testserver") as c:
+        assert c.get("/suggest?q=dns").json() == []  # not configured: nothing
+    cfg.suggest = fake
+    with TestClient(create_app(cfg), base_url="https://testserver") as c:
+        r = c.get("/suggest?q=%20dns%20", headers={"Accept-Language": "fr-FR,fr;q=0.9"})
+        assert r.json() == ["dns tips"]
+        assert r.headers["Cache-Control"] == "no-store"
+        c.get("/suggest?q=dns", headers={"Accept-Language": "x;<script>"})
+        assert c.get("/suggest?q=").json() == []
+        assert c.get("/suggest?q=" + "a" * 201).status_code == 422
+    assert calls == [("dns", "fr-FR"), ("dns", "en")]

@@ -216,6 +216,7 @@ def serve(
     """Run the web UI (read-only towards targets)."""
     import uvicorn  # noqa: PLC0415
 
+    from homelab_atlas.security import suggest  # noqa: PLC0415
     from homelab_atlas.web.app import WebConfig, create_app  # noqa: PLC0415
 
     rt = _runtime(lab, data_dir)
@@ -264,6 +265,7 @@ def serve(
             media_live=functools.partial(_media_live, rt, bool(lab)),
             notifier=rt.notifier,
             taskora=rt.taskora,
+            suggest=suggest.google,
         )
     )
     scheme = "https" if tls_cert else "http"

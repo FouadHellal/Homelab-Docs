@@ -2,6 +2,20 @@
 
 All notable changes. Versions follow [SemVer](https://semver.org/); dates are UTC.
 
+## 0.15.0 (2026-12-10)
+
+### Added
+- **Google suggestions** in the New Tab search box, as you type (in your browser's language),
+  under "Search Google for …". Typed addresses are never sent. ADR-052.
+
+### Changed
+- The landing page greets you ("Good morning", "Good evening") instead of showing the atlas
+  logo, over a slowly drifting colour background (burgundy in dark mode), with a short
+  entrance animation. Everything stays still with "reduce motion" on.
+
+### Fixed
+- Dependencies: filelock, opentelemetry-api and virtualenv security updates (pip-audit).
+
 ## 0.14.0 (2026-12-10)
 
 ### Changed

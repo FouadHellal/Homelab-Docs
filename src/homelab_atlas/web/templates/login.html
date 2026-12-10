@@ -33,11 +33,11 @@
     round tiles, the full catalog below. Without JS every tile is still a plain link. -#}
 <div class="portal nt" data-portal>
   <header class="nt-top">
-    <p class="p-clock nt-clock" aria-live="off"><time id="p-time"></time><span id="p-date"></span></p>
+    <p class="p-clock nt-clock" aria-live="off"><time id="p-time"></time><span id="p-date"></span>{% if lab %}<span class="badge lab">demo</span>{% endif %}</p>
     <a class="btn ghost nt-login" href="#login" data-login-open aria-controls="login">{{ icon("lock") }}<span>Log in to Atlas</span></a>
   </header>
   <section class="nt-hero">
-    <h1 class="nt-mark"><img src="/static/logo.svg?v={{ asset_v }}" alt="" width="52" height="52"><span class="brand-name">atlas</span>{% if lab %}<span class="badge lab">demo</span>{% endif %}</h1>
+    <h1 class="nt-hi" id="nt-hi">Hello</h1>
     <div class="nt-search" role="search">
       {{ icon("search") }}
       <label class="sr-only" for="nt-q">Search shortcuts or Google, or type an address</label>
