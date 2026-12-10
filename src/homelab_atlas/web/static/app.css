@@ -832,3 +832,73 @@ button.danger { background: var(--bad); border-color: var(--bad); color: #fff; b
 .login-close { position: absolute; top: 10px; right: 10px; }
 .login-overlay .login-foot { margin: 14px 0 0; }
 @media (prefers-reduced-motion: reduce) { .login-overlay, .login-overlay .login-card { transition: none; transform: none; } }
+
+/* ---------- New Tab landing (login screen): one search box, favorites, catalog below */
+/* Dark here follows a maroon/burgundy browser theme; light keeps the regular atlas tokens. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.login-portal {
+    --bg: #1d0c11; --fg: #f6e8ec; --muted: #c39ba6; --card: #2a1219; --raised: #34171f; --line: #47232d; --code: #3a1a23;
+    --accent: #f2849a; --accent-soft: rgba(242, 132, 154, .15);
+  }
+}
+:root[data-theme="dark"] body.login-portal {
+  --bg: #1d0c11; --fg: #f6e8ec; --muted: #c39ba6; --card: #2a1219; --raised: #34171f; --line: #47232d; --code: #3a1a23;
+  --accent: #f2849a; --accent-soft: rgba(242, 132, 154, .15);
+}
+body.login-portal main { padding-top: 12px; }
+.nt { max-width: 1120px; --tile-h: 50px; }
+.nt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.nt-clock { flex-direction: row; align-items: baseline; gap: 8px; padding: 0; border: 0; min-width: 0; font-size: 13px; color: var(--muted); }
+.nt-clock time { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.nt-clock span { font-size: 13px; }
+.nt-login { height: 32px; padding: 0 12px; font-size: 13px; font-weight: 550; }
+.nt-login .ic { width: 15px; height: 15px; }
+.nt-hero { display: flex; flex-direction: column; align-items: center; padding: clamp(32px, 13vh, 140px) 0 40px; }
+.nt-mark { display: flex; align-items: center; gap: 14px; margin: 0 0 28px; font-size: 56px; font-weight: 680; letter-spacing: -.05em; line-height: 1; }
+.nt-mark img { width: 52px; height: 52px; border-radius: 14px; }
+.nt-mark .badge { font-size: 12px; letter-spacing: 0; }
+.nt-search { position: relative; width: min(640px, 100%); }
+.nt-search > .ic { position: absolute; left: 18px; top: 24px; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.nt-search input { width: 100%; height: 48px; padding: 0 48px 0 50px; font-size: 16px; border-radius: 24px; background: var(--card);
+  border: 1px solid var(--line); box-shadow: var(--shadow); }
+.nt-search input:hover { box-shadow: var(--shadow-up); }
+.nt-search input:focus { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+.nt-search input[aria-expanded="true"] { border-radius: 24px 24px 0 0; border-bottom-color: transparent; }
+.nt-search kbd { position: absolute; right: 18px; top: 24px; transform: translateY(-50%); }
+.nt-list { position: absolute; z-index: 20; left: 0; right: 0; top: 47px; padding: 6px 0 8px; max-height: 60vh; overflow: auto;
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); border-top-color: var(--line);
+  border-radius: 0 0 24px 24px; box-shadow: var(--shadow-up); }
+.nt-opt { display: flex; align-items: center; gap: 12px; padding: 7px 18px; color: var(--fg); text-decoration: none; }
+.nt-opt:hover { text-decoration: none; }
+.nt-opt[aria-selected="true"] { background: var(--accent-soft); }
+.nt-opt .p-ico { width: 30px; height: 30px; border-radius: 8px; }
+.nt-opt .p-ico svg { width: 17px; height: 17px; }
+.nt-opt .p-ico img { width: 20px; height: 20px; }
+.nt-opt > .ic { flex: none; width: 30px; height: 18px; color: var(--muted); }
+.nt-opt.nt-web .p-name, .nt-opt.nt-go .p-name { font-weight: 500; }
+.nt-favs { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, 96px); justify-content: center;
+  width: min(820px, 100%); gap: 4px; }
+.nt-fav { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 12px; color: var(--fg); text-decoration: none; }
+.nt-fav:hover { text-decoration: none; background: var(--accent-soft); }
+.nt-fav:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.nt-fav .p-ico { width: 48px; height: 48px; border-radius: 50%; background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line); }
+.nt-fav .p-ico svg { width: 24px; height: 24px; }
+.nt-name { max-width: 100%; font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the catalog: quieter than the search, and favorites already sit up top */
+.nt-catalog { padding-top: 22px; border-top: 1px solid var(--line); }
+.nt .p-filter { margin-bottom: 16px; }
+.nt .p-chip { height: 28px; font-size: 12.5px; }
+.nt .p-link { gap: 10px; padding: 6px 10px 6px 8px; }
+.nt .p-link .p-ico { width: 32px; height: 32px; border-radius: 8px; }
+.nt .p-link .p-ico svg { width: 18px; height: 18px; }
+.nt .p-name { font-size: 13px; }
+.nt .p-desc { font-size: 12px; }
+.nt .p-favs, .nt .p-group { margin-bottom: 20px; }
+.nt:has(.p-chip[data-show="all"][aria-pressed="true"]) .p-favs { display: none; }
+@media (max-width: 600px) {
+  .nt-mark { font-size: 42px; margin-bottom: 20px; }
+  .nt-mark img { width: 40px; height: 40px; }
+  .nt-search kbd, .nt-clock span { display: none; }
+  .nt-favs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

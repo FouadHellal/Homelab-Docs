@@ -386,15 +386,142 @@
     }
     var clear = document.getElementById("p-clear");
     if (clear && q) clear.addEventListener("click", function () { q.value = ""; apply(); q.focus(); });
+    slashFocuses(q);
+    apply();
+  }
+
+  // "/" anywhere outside a field focuses the search box.
+  function slashFocuses(q) {
+    if (!q) return;
     document.addEventListener("keydown", function (e) {
-      if (!q || e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       var el = document.activeElement;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
       e.preventDefault();
       q.focus();
       q.select();
     });
-    apply();
+  }
+
+  // ------------------------------------------------------------ New Tab search (login screen)
+  // A typed address -> its URL; anything else -> null (shortcut match or Google search).
+  // IPs, localhost and name:port are LAN boxes (http); dotted names get https.
+  // shortcut: any dotted word with a 2+ letter last label counts as a domain ("file.txt"
+  // opens https://file.txt); add a TLD list only if that bites.
+  function addressOf(text) {
+    var t = text.trim();
+    if (!t || /\s/.test(t)) return null;
+    if (/^https?:\/\/[^\/\s]/i.test(t)) return t;
+    var m = /^([a-z0-9.-]+)(:\d{1,5})?([\/?#]\S*)?$/i.exec(t);
+    if (!m) return null;
+    var host = m[1].toLowerCase();
+    var ip = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+    if (ip) return ip.slice(1).every(function (n) { return +n < 256; }) ? "http://" + t : null;
+    if (host === "localhost" || (m[2] && /^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(host))) return "http://" + t;
+    return /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(host) ? "https://" + t : null;
+  }
+
+  function wireNewTab() {
+    var q = document.getElementById("nt-q"), list = document.getElementById("nt-list");
+    if (!q || !list) return;
+    var tpl = document.getElementById("nt-ico");
+    var icons = tpl ? tpl.content.querySelectorAll("svg") : [];
+    // The catalog below is the index: one entry per address, its tile icon reused.
+    var seen = {}, items = [];
+    document.querySelectorAll(".p-groups li[data-search] a.p-link").forEach(function (a) {
+      if (seen[a.href]) return;
+      seen[a.href] = true;
+      var name = a.querySelector(".p-name"), desc = a.querySelector(".p-desc");
+      items.push({ href: a.href, search: a.parentNode.dataset.search, ico: a.querySelector(".p-ico"),
+                   name: name ? name.textContent : a.href, lname: (name ? name.textContent : "").toLowerCase(),
+                   desc: desc ? desc.textContent.trim() : "" });
+    });
+    var opts = [], active = 0;
+
+    function option(href, ico, name, desc, kind) {
+      var a = document.createElement("a");
+      a.className = "nt-opt" + (kind ? " " + kind : "");
+      a.href = href;
+      a.id = "nt-o-" + opts.length;
+      a.tabIndex = -1;
+      a.setAttribute("role", "option");
+      a.setAttribute("rel", "noreferrer");
+      if (ico) a.appendChild(ico.cloneNode(true));
+      var text = document.createElement("span");
+      text.className = "p-text";
+      var n = document.createElement("span");
+      n.className = "p-name";
+      n.textContent = name;
+      text.appendChild(n);
+      if (desc) {
+        var d = document.createElement("span");
+        d.className = "p-desc";
+        d.textContent = desc;
+        text.appendChild(d);
+      }
+      a.appendChild(text);
+      a.addEventListener("mousemove", function () { if (opts[active] !== a) select(opts.indexOf(a)); });
+      opts.push(a);
+      list.appendChild(a);
+    }
+    function select(i) {
+      opts.forEach(function (o, k) { o.setAttribute("aria-selected", k === i ? "true" : "false"); });
+      active = i;
+      if (opts[i]) { q.setAttribute("aria-activedescendant", opts[i].id); opts[i].scrollIntoView({ block: "nearest" }); }
+    }
+    function show(on) {
+      list.hidden = !on;
+      q.setAttribute("aria-expanded", on ? "true" : "false");
+      if (!on) q.removeAttribute("aria-activedescendant");
+    }
+    function render() {
+      var text = q.value.trim(), low = text.toLowerCase();
+      list.textContent = "";
+      opts = [];
+      if (!text) { show(false); return; }
+      var url = addressOf(text);
+      if (url) option(url, icons[1], url.replace(/^https?:\/\//, ""), "Open this address", "nt-go");
+      items.map(function (it) {
+        var rank = it.lname.indexOf(low) === 0 ? 0 : it.lname.indexOf(low) > 0 ? 1 : it.search.indexOf(low) >= 0 ? 2 : -1;
+        return { it: it, rank: rank };
+      }).filter(function (x) { return x.rank >= 0; })
+        .sort(function (a, b) { return a.rank - b.rank; })
+        .slice(0, 6)
+        .forEach(function (x) { option(x.it.href, x.it.ico, x.it.name, x.it.desc); });
+      option("https://www.google.com/search?q=" + encodeURIComponent(text), icons[0],
+             "Search Google for “" + text + "”", "", "nt-web");
+      select(0);
+      show(true);
+    }
+    function go(href, newTab) {
+      if (newTab) window.open(href, "_blank", "noopener,noreferrer");
+      else location.assign(href);
+    }
+    q.addEventListener("input", render);
+    q.addEventListener("focus", function () { if (q.value.trim()) render(); });
+    q.addEventListener("blur", function () { show(false); });
+    // Keep focus in the box while clicking a row; the row is a real link and navigates itself.
+    list.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    q.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (list.hidden) { if (q.value.trim()) render(); e.preventDefault(); return; }
+        e.preventDefault();
+        select((active + (e.key === "ArrowDown" ? 1 : opts.length - 1)) % opts.length);
+      } else if (e.key === "Enter" && !e.isComposing) {
+        if (!q.value.trim()) return;
+        e.preventDefault();
+        if (list.hidden) render();
+        go(opts[active].href, e.ctrlKey || e.metaKey);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        if (!list.hidden) show(false);
+        else { q.value = ""; render(); }
+      }
+    });
+    slashFocuses(q);
+    // autofocus is ignored when the page is restored from the back/forward cache.
+    var login = document.getElementById("login");
+    window.addEventListener("pageshow", function () { if (!login || !login.classList.contains("open")) q.focus(); });
   }
 
 
@@ -430,6 +557,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     wireLoginOverlay();
     wirePortal();
+    wireNewTab();
     wireFacets(document);
     wireSort(document);
     wireSide();

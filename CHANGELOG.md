@@ -2,6 +2,22 @@
 
 All notable changes. Versions follow [SemVer](https://semver.org/); dates are UTC.
 
+## 0.14.0 (2026-12-10)
+
+### Changed
+- **The login screen is a New Tab page.** A large atlas wordmark and one search box: it lists
+  matching shortcuts (arrow keys, Enter), opens a typed address or IP:port directly, and
+  otherwise searches Google. Favorites sit under it as round tiles; the full catalog is below,
+  more compact. Clock and date are small, **Log in to Atlas** is a small button top right.
+  Dark mode on this page is burgundy. `/` still focuses the box.
+
+### Added
+- `sudo atlas tailscale`: atlas at `https://<machine>.<tailnet>.ts.net` with a trusted
+  certificate through Tailscale Serve (persistent across reboots). The LAN address keeps working.
+- `extension/`: the Chrome New Tab extension, versioned. It tries the Tailscale address first
+  and the LAN IP second, and shows a matching search page when atlas is down.
+- `/healthz` can be probed cross-origin (it holds no data), for that extension.
+
 ## 0.13.1 (2026-11-27)
 
 ### Changed

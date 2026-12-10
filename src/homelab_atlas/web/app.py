@@ -306,7 +306,10 @@ def create_app(cfg: WebConfig) -> FastAPI:
             "same-origin"  # no-referrer would make browsers send Origin: null on form POSTs
         )
         h["Cross-Origin-Opener-Policy"] = "same-origin"
-        h["Cross-Origin-Resource-Policy"] = "same-origin"
+        # /healthz holds no data; the New Tab extension probes it from its own origin.
+        h["Cross-Origin-Resource-Policy"] = (
+            "cross-origin" if request.url.path == "/healthz" else "same-origin"
+        )
         h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), usb=(), payment=()"
         if cfg.hsts:
             h["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"

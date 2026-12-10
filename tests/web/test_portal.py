@@ -218,6 +218,9 @@ def test_login_screen_is_the_shortcut_dashboard(client: TestClient) -> None:
     assert 'id="login-form"' in page  # but always in the page for password managers
     assert "/portal/edit" not in page  # no editor for anonymous visitors
     assert "Found in your inventory" not in page
+    # New Tab layout: one autofocused search box, favorites as round tiles, catalog below
+    assert 'id="nt-q"' in page and "autofocus" in page
+    assert 'class="nt-favs"' in page and 'class="nt-catalog"' in page
     deep = client.get("/login?next=/entities").text
     assert '<div class="login-overlay open" id="login">' in deep  # sent from a page: form open
     assert client.get("/portal", follow_redirects=False).headers["location"] == "/login"

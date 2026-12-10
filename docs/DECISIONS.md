@@ -1006,3 +1006,31 @@ certificate (ADR-026) is always one.
 - The previous certificate and key are moved to `tls/previous-<time>/` (rollback = move back,
   restart). `serve --self-signed-tls` keeps using whatever files exist.
 - `/atlas-ca.crt` serves the CA's public certificate without login (no secret, no inventory).
+
+## ADR-051 New Tab landing page and Tailscale HTTPS (v14)
+
+**Context.** The login screen (ADR-049) is used as the Chrome New Tab page through a small
+extension (`extension/`). It is opened many times a day, mostly to search or jump somewhere.
+The extension could not tell whether atlas was up: Chrome refuses any fetch to the
+self-signed address, and `Cross-Origin-Resource-Policy: same-origin` blocks a cross-origin
+probe even with a valid certificate.
+
+**Decisions.**
+- The public login screen is a search-first page: wordmark, one search box, favorites as
+  round tiles, the catalog below. The box lists matching shortcuts (built from the catalog
+  already in the page, no new endpoint), opens a typed address (IPs, `localhost` and
+  `name:port` as http, dotted names as https) and otherwise searches Google. Navigation is
+  plain top-level links: the CSP is unchanged and nothing is sent anywhere until the user
+  presses Enter or clicks. The signed-in portal (`/portal`) keeps its layout.
+- Dark mode on that page uses burgundy tokens to match a maroon browser theme; light mode and
+  every signed-in page keep the regular tokens.
+- `/healthz` (no data, no auth) answers with `Cross-Origin-Resource-Policy: cross-origin` so
+  the extension can probe it; every other response stays `same-origin`.
+- `sudo atlas tailscale` publishes atlas with `tailscale serve --bg https+insecure://localhost:8443`
+  (persistent, Tailscale's certificate) and adds the `*.ts.net` name to `ATLAS_HOSTS`.
+  Tailscale Serve keeps the `Host` header, so the host allowlist, the same-origin `Origin`
+  check and the `Secure; SameSite=Strict` cookies work unchanged. Redirects are relative.
+  The LAN address keeps working.
+- Trade-off: behind Tailscale Serve every request comes from one local address, so the login
+  throttle counts all tailnet clients together. Acceptable for a single-household tool.
+

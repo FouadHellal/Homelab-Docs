@@ -431,3 +431,6 @@ def test_healthz_is_public_and_empty(client: TestClient) -> None:
     assert r.text == "ok"
     assert "set-cookie" not in r.headers
     assert r.headers["Cache-Control"] == "no-store"
+    # the New Tab extension probes it from its own origin; every other page stays same-origin
+    assert r.headers["Cross-Origin-Resource-Policy"] == "cross-origin"
+    assert client.get("/login").headers["Cross-Origin-Resource-Policy"] == "same-origin"

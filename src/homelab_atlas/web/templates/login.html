@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}Log in{% endblock %}
+{% from "_portal.html" import logo %}
+{% block title %}{% if p and p.count %}Home{% else %}Log in{% endif %}{% endblock %}
 {% block body_class %}{% if p and p.count %}portal-page portal-public login-portal{% else %}login-page{% endif %}{% endblock %}
 {% block head %}{% if p and p.count %}<link rel="stylesheet" href="/static/brands.css?v={{ asset_v }}">{% endif %}{% endblock %}
 {% macro login_card(closable) -%}
@@ -28,24 +29,36 @@
 {%- endmacro %}
 {% block main %}
 {% if p and p.count %}
-<div class="portal" data-portal>
-  <header class="p-top">
-    <a class="brand p-brand" href="/login" aria-label="atlas">
-      <img src="/static/logo.svg?v={{ asset_v }}" alt="" width="30" height="30">
-      <span class="brand-name">atlas</span>{% if lab %}<span class="badge lab">demo</span>{% endif %}
-    </a>
-    <p class="p-clock" aria-live="off"><time id="p-time"></time><span id="p-date"></span></p>
-    <div class="p-search" role="search">
-      {{ icon("search") }}
-      <label class="sr-only" for="p-q">Search shortcuts</label>
-      <input id="p-q" type="search" placeholder="Search shortcuts" maxlength="64" autocomplete="off" spellcheck="false" enterkeyhint="go">
-      <kbd aria-hidden="true">/</kbd>
-    </div>
-    <div class="p-actions">
-      <a class="btn p-login" href="#login" data-login-open aria-controls="login">{{ icon("lock") }}<span>Log in to Atlas</span></a>
-    </div>
+{#- New Tab layout: one search box (shortcuts, typed addresses, Google), favorites as
+    round tiles, the full catalog below. Without JS every tile is still a plain link. -#}
+<div class="portal nt" data-portal>
+  <header class="nt-top">
+    <p class="p-clock nt-clock" aria-live="off"><time id="p-time"></time><span id="p-date"></span></p>
+    <a class="btn ghost nt-login" href="#login" data-login-open aria-controls="login">{{ icon("lock") }}<span>Log in to Atlas</span></a>
   </header>
-  {% include "_portal_body.html" %}
+  <section class="nt-hero">
+    <h1 class="nt-mark"><img src="/static/logo.svg?v={{ asset_v }}" alt="" width="52" height="52"><span class="brand-name">atlas</span>{% if lab %}<span class="badge lab">demo</span>{% endif %}</h1>
+    <div class="nt-search" role="search">
+      {{ icon("search") }}
+      <label class="sr-only" for="nt-q">Search shortcuts or Google, or type an address</label>
+      <input id="nt-q" type="text" placeholder="Search shortcuts or Google, or type an address" maxlength="2048"
+             autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus
+             role="combobox" aria-expanded="false" aria-controls="nt-list" aria-autocomplete="list">
+      <kbd aria-hidden="true">/</kbd>
+      <div class="nt-list" id="nt-list" role="listbox" aria-label="Suggestions" hidden></div>
+    </div>
+    {% if p.favorites %}
+    <ul class="nt-favs" role="list" aria-label="Favorites">
+      {% for x in p.favorites %}
+      <li><a class="nt-fav" href="{{ x.url }}" rel="noreferrer" referrerpolicy="no-referrer" title="{{ x.name }} · {{ x.host }}">{{ logo(x.icon) }}<span class="nt-name">{{ x.name }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  <section class="nt-catalog" aria-label="All shortcuts">
+    {% include "_portal_body.html" %}
+  </section>
+  <template id="nt-ico">{{ icon("search") }}{{ icon("external") }}</template>
 </div>
 <div class="login-overlay{% if error or open %} open{% endif %}" id="login">
   <a class="login-scrim" href="#" data-login-close tabindex="-1" aria-hidden="true"></a>
