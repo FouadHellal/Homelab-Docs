@@ -41,6 +41,8 @@ Usage: atlas.sh <command> [options]
   status                          containers, health, URL, certificate fingerprint
   tls-trust                       trusted HTTPS certificate (so password managers work); prints
                                   atlas-ca.crt to import on your PCs. Backs up the old one.
+  tailscale                       https://<machine>.<tailnet>.ts.net with a trusted certificate
+                                  (Tailscale Serve, persistent); adds the name to ATLAS_HOSTS
   logs                            follow atlas logs
   backup [file.tar.gz]            consistent DB copy + config (NOT the master key)
   version                         running atlas version
@@ -353,6 +355,30 @@ cmd_tls_trust() {  # replace the self-signed certificate with one browsers can t
     print_access
 }
 
+cmd_tailscale() {  # trusted https://<machine>.<tailnet>.ts.net through Tailscale Serve (ADR-051)
+    local port name hosts
+    [ "$(env_get ATLAS_MODE)" = proxy ] && die "behind a reverse proxy: point Tailscale Serve at the proxy instead"
+    command -v tailscale >/dev/null \
+        || die "install Tailscale first: curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up"
+    name="$(tailscale status --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null || true)"
+    [ -n "$name" ] || die "this machine is not on your tailnet yet: sudo tailscale up"
+    port="$(env_get ATLAS_PORT)"; port="${port:-8443}"
+    # --bg stores the config in tailscaled's state: it survives reboots. Tailscale asks for
+    # HTTPS certificates here if the tailnet has them off (DNS page: MagicDNS + HTTPS).
+    tailscale serve --bg "https+insecure://localhost:$port" \
+        || die "Tailscale Serve failed: in the admin console enable MagicDNS and HTTPS Certificates (DNS page), then rerun"
+    hosts="$(env_get ATLAS_HOSTS)"
+    case ",$hosts," in
+        *",$name,"*) ;;
+        *) env_set ATLAS_HOSTS "${hosts:+$hosts,}$name"; compose up -d atlas; wait_healthy ;;
+    esac
+    if curl -fsS --max-time 20 -o /dev/null "https://$name/healthz"; then
+        say "atlas on https://$name (trusted certificate); https://$(env_get ATLAS_HOSTS | cut -d, -f1):$port keeps working"
+    else
+        warn "https://$name did not answer yet (the first certificate can take a minute); check: tailscale serve status"
+    fi
+}
+
 cmd_version() {
     local v
     v="$(running_version)"
@@ -431,6 +457,7 @@ main() {
             esac ;;
         status) compose ps; print_access ;;
         tls-trust) cmd_tls_trust ;;
+        tailscale) cmd_tailscale ;;
         logs) compose logs -f atlas ;;
         backup) cmd_backup "$@" ;;
         version) cmd_version ;;

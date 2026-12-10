@@ -129,6 +129,19 @@ server {
 
 atlas sets CSP, HSTS (`--hsts`, already in the compose file), `X-Frame-Options`, `no-store` and the related headers itself. The proxy doesn't need to add any. Restricting it to your LAN or VPN source ranges is still a good idea.
 
+## 5b. Tailscale HTTPS (optional)
+
+A trusted certificate without importing anything: atlas at `https://<machine>.<tailnet>.ts.net`
+for every device on your tailnet (ADR-051).
+
+1. In the [Tailscale admin console](https://login.tailscale.com/admin/dns), DNS page: turn on
+   **MagicDNS** and, under it, **HTTPS Certificates**.
+2. On the atlas VM: `curl -fsSL https://tailscale.com/install.sh | sh`, then `sudo tailscale up`.
+3. `sudo atlas tailscale`. It runs `tailscale serve --bg https+insecure://localhost:8443`
+   (kept across reboots), adds the name to `ATLAS_HOSTS` and prints the address.
+
+`https://<vm-ip>:8443` keeps working. Undo: `sudo tailscale serve reset`.
+
 ## 6. MCP (optional)
 
 > To connect Claude Code or Claude Desktop, start with [MCP.md](MCP.md): over SSH you need no port,
